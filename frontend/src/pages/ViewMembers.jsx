@@ -7,7 +7,9 @@ function ViewMembers() {
   const [members, setMembers] = useState([]);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [deletingId, setDeletingId] = useState('');
 
   useEffect(() => {
     const fetchMembers = async () => {
@@ -16,13 +18,32 @@ function ViewMembers() {
         setMembers(response.data);
         setLoading(false);
       } catch (err) {
-        setError('Failed to load members. Please try again later.');
+        setLoadError('Failed to load members. Please try again later.');
         setLoading(false);
       }
     };
 
     fetchMembers();
   }, []);
+
+  const handleDelete = async (memberId, memberName) => {
+    const shouldDelete = window.confirm(`Delete ${memberName}'s profile from TEAMJARVIS? This action cannot be undone.`);
+
+    if (!shouldDelete) {
+      return;
+    }
+
+    try {
+      setDeletingId(memberId);
+      setActionError('');
+      await axios.delete(`${API_BASE_URL}/api/members/${memberId}`);
+      setMembers((currentMembers) => currentMembers.filter((member) => member._id !== memberId));
+    } catch (err) {
+      setActionError('Failed to delete member. Please try again.');
+    } finally {
+      setDeletingId('');
+    }
+  };
 
   const filteredMembers = members.filter((member) => {
     const haystack = [
@@ -42,7 +63,7 @@ function ViewMembers() {
   });
 
   if (loading) return <div className="loader">Loading database records...</div>;
-  if (error) return <div className="error-message">{error}</div>;
+  if (loadError) return <div className="error-message">{loadError}</div>;
 
   return (
     <div className="page-shell members-grid-wrapper">
@@ -61,6 +82,8 @@ function ViewMembers() {
           />
         </div>
       </div>
+
+      {actionError && <div className="error-message">{actionError}</div>}
 
       {filteredMembers.length === 0 ? (
         <div style={{ textAlign: 'center', color: 'var(--text-muted)', marginTop: '2rem' }}>
@@ -100,6 +123,20 @@ function ViewMembers() {
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                 View Details
               </Link>
+
+              <div className="member-card-secondary-actions">
+                <Link to={`/edit-member/${member._id}`} className="btn btn-compact">
+                  Edit Profile
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-compact"
+                  onClick={() => handleDelete(member._id, member.name)}
+                  disabled={deletingId === member._id}
+                >
+                  {deletingId === member._id ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
             </div>
           ))}
         </div>

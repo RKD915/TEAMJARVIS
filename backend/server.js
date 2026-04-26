@@ -7,6 +7,8 @@ const membersRouter = require('./routes/members');
 const app = express();
 const PORT = 5000;
 
+app.set('json spaces', 2);
+
 // Middleware
 app.use(cors());
 app.use(express.json());

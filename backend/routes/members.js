@@ -19,34 +19,35 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage: storage });
 
+const removeImageFile = (filename = '') => {
+  if (!filename) {
+    return;
+  }
+
+  const imagePath = path.join(uploadsDir, filename);
+
+  if (fs.existsSync(imagePath)) {
+    fs.unlinkSync(imagePath);
+  }
+};
+
+const getMemberPayload = (source = {}) => ({
+  name: source.name,
+  role: source.role,
+  email: source.email,
+  contactNumber: source.contactNumber,
+  rollNumber: source.rollNumber,
+  department: source.department,
+  year: source.year,
+  additionalDetails: source.additionalDetails
+});
+
 // POST /api/members
 router.post('/', upload.single('image'), async (req, res) => {
   try {
-    const {
-      name,
-      role,
-      email,
-      contactNumber,
-      rollNumber,
-      department,
-      year,
-      additionalDetails
-    } = req.body;
-    let image = '';
-    if (req.file) {
-      image = req.file.filename;
-    }
-
     const newMember = new Member({
-      name,
-      role,
-      email,
-      contactNumber,
-      rollNumber,
-      department,
-      year,
-      additionalDetails,
-      image
+      ...getMemberPayload(req.body),
+      image: req.file ? req.file.filename : ''
     });
 
     const savedMember = await newMember.save();
@@ -74,6 +75,59 @@ router.get('/:id', async (req, res) => {
     res.json(member);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching member', error: error.message });
+  }
+});
+
+// PUT /api/members/:id
+router.put('/:id', upload.single('image'), async (req, res) => {
+  try {
+    const member = await Member.findById(req.params.id);
+
+    if (!member) {
+      if (req.file) {
+        removeImageFile(req.file.filename);
+      }
+
+      return res.status(404).json({ message: 'Member not found' });
+    }
+
+    const updatedPayload = {
+      ...getMemberPayload(req.body),
+      image: member.image
+    };
+
+    if (req.file) {
+      removeImageFile(member.image);
+      updatedPayload.image = req.file.filename;
+    }
+
+    const updatedMember = await Member.findByIdAndUpdate(
+      req.params.id,
+      updatedPayload,
+      { new: true, runValidators: true }
+    );
+
+    res.json(updatedMember);
+  } catch (error) {
+    res.status(500).json({ message: 'Error updating member', error: error.message });
+  }
+});
+
+// DELETE /api/members/:id
+router.delete('/:id', async (req, res) => {
+  try {
+    const member = await Member.findById(req.params.id);
+
+    if (!member) {
+      return res.status(404).json({ message: 'Member not found' });
+    }
+
+    removeImageFile(member.image);
+    await Member.findByIdAndDelete(req.params.id);
+
+    res.json({ message: 'Member deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error deleting member', error: error.message });
   }
 });
 

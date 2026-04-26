@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import {
   API_BASE_URL,
@@ -10,9 +10,12 @@ import {
 
 function MemberDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [member, setMember] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     const fetchMember = async () => {
@@ -28,6 +31,28 @@ function MemberDetails() {
 
     fetchMember();
   }, [id]);
+
+  const handleDelete = async () => {
+    if (!member) {
+      return;
+    }
+
+    const shouldDelete = window.confirm(`Delete ${member.name}'s profile from TEAMJARVIS? This action cannot be undone.`);
+
+    if (!shouldDelete) {
+      return;
+    }
+
+    try {
+      setDeleting(true);
+      setActionError('');
+      await axios.delete(`${API_BASE_URL}/api/members/${member._id}`);
+      navigate('/view-members');
+    } catch (err) {
+      setActionError('Failed to delete member profile. Please try again.');
+      setDeleting(false);
+    }
+  };
 
   if (loading) return <div className="loader">Loading member dossier...</div>;
   if (error) return <div className="page-shell error-message details-error">{error}</div>;
@@ -151,13 +176,18 @@ function MemberDetails() {
         </div>
       </div>
 
+      {actionError && <div className="error-message details-inline-error">{actionError}</div>}
+
       <div className="details-actions">
         <Link to="/view-members" className="btn">
           View All Members
         </Link>
-        <Link to="/add-member" className="btn btn-primary">
-          Add New Member
+        <Link to={`/edit-member/${member._id}`} className="btn btn-primary">
+          Edit Profile
         </Link>
+        <button type="button" className="btn btn-danger" onClick={handleDelete} disabled={deleting}>
+          {deleting ? 'Deleting...' : 'Delete Profile'}
+        </button>
       </div>
     </div>
   );

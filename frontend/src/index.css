@@ -193,6 +193,12 @@ textarea {
   cursor: not-allowed;
 }
 
+.btn-compact {
+  min-height: 52px;
+  padding: 0.8rem 1rem;
+  font-size: 0.94rem;
+}
+
 .btn-primary {
   border-color: transparent;
   color: #04111c;
@@ -204,6 +210,16 @@ textarea {
   color: #04111c;
   background: linear-gradient(135deg, #34e3ff 0%, #1cc2ea 100%);
   box-shadow: 0 20px 34px rgba(18, 165, 194, 0.34);
+}
+
+.btn-danger {
+  border-color: rgba(255, 98, 98, 0.52);
+  color: #ff9a9a;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(255, 98, 98, 0.12);
+  box-shadow: 0 0 20px rgba(255, 98, 98, 0.14);
 }
 
 .home-container {
@@ -632,6 +648,17 @@ textarea {
   box-shadow: var(--card-shadow);
 }
 
+.form-mode-note {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(35, 223, 255, 0.24);
+  background: rgba(35, 223, 255, 0.06);
+  color: #d9f6ff;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -830,7 +857,15 @@ textarea {
 
 .member-card-full {
   width: 100%;
-  min-height: 470px;
+  min-height: 540px;
+}
+
+.member-card-secondary-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.85rem;
 }
 
 .loader {
@@ -1006,6 +1041,11 @@ textarea {
   display: flex;
   gap: 1rem;
   margin-top: 2rem;
+}
+
+.details-inline-error {
+  margin-top: 2rem;
+  margin-bottom: 0;
 }
 
 .details-actions .btn {
